@@ -1,0 +1,16 @@
+target/
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+*.log
+.env*
+*.key
+*.pem
+*.p12
+*.jks
+application-local.*
+.DS_Store
+Thumbs.db

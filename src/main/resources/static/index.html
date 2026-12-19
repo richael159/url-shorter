@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Java URL Shortener</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <header><b>↗</b> Java Project Lab <span>01 / LOCAL</span></header>
+  <h1>Shorten a link.</h1>
+  <form>
+    <label for="url">Destination URL</label>
+    <div class="row">
+      <input id="url" type="url" required maxlength="2048"
+             placeholder="https://example.org/your/long/address">
+      <button>Shorten ↗</button>
+    </div>
+  </form>
+  <p role="status"></p>
+  <footer>Temporary links · Restarting the app clears every link.</footer>
+</main>
+<script>
+  const form = document.querySelector("form");
+  const result = document.querySelector("[role=status]");
+  const button = form.querySelector("button");
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    button.disabled = true;
+    result.textContent = "Creating link…";
+    try {
+      const response = await fetch("/api/links", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: form.elements.url.value })
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        result.textContent = data.error;
+        return;
+      }
+      const link = document.createElement("a");
+      link.href = data.path;
+      link.textContent = link.href;
+      result.replaceChildren("Open  ", link);
+    } catch {
+      result.textContent = "Could not create a link. Check the local server and try again.";
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
